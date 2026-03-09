@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>反射神経ゲーム</title>
+
+<style>
+
+body{
+  margin:0;
+  font-family:Arial;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  color:white;
+  text-align:center;
+}
+
+h1{
+  margin-top:20px;
+  font-size:40px;
+  text-shadow:0 0 10px #00eaff;
+}
+
+#info{
+  font-size:20px;
+  margin:10px;
+}
+
+#game{
+  width:420px;
+  height:420px;
+  margin:30px auto;
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  grid-template-rows:repeat(5,1fr);
+  gap:8px;
+}
+
+.block{
+  background:#1e1e1e;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.active{
+  background:#ff004c;
+  box-shadow:0 0 20px #ff004c;
+}
+
+#startBtn{
+  padding:12px 25px;
+  font-size:18px;
+  border:none;
+  border-radius:8px;
+  background:#00eaff;
+  color:black;
+  cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>反射神経ゲーム</h1>
+
+<div id="info">
+スコア: <span id="score">0</span> |
+残り時間: <span id="time">30</span> 秒
+</div>
+
+<button id="startBtn">ゲームスタート</button>
+
+<div id="game"></div>
+
+<script>
+
+let score=0;
+let time=30;
+let blocks=[];
+let speed=1000;
+let gameLoop;
+let timer;
+
+const game=document.getElementById("game");
+const scoreDisplay=document.getElementById("score");
+const timeDisplay=document.getElementById("time");
+const startBtn=document.getElementById("startBtn");
+
+for(let i=0;i<25;i++){
+
+  let block=document.createElement("div");
+  block.className="block";
+
+  block.onclick=function(){
+
+    if(block.classList.contains("active")){
+      score++;
+      scoreDisplay.textContent=score;
+      block.classList.remove("active");
+    }
+
+  };
+
+  game.appendChild(block);
+  blocks.push(block);
+
+}
+
+function randomBlock(){
+
+  blocks.forEach(b=>b.classList.remove("active"));
+
+  let index=Math.floor(Math.random()*blocks.length);
+  blocks[index].classList.add("active");
+
+}
+
+function startGame(){
+
+  score=0;
+  time=30;
+  speed=1000;
+
+  scoreDisplay.textContent=score;
+  timeDisplay.textContent=time;
+
+  startBtn.disabled=true;
+
+  gameLoop=setInterval(randomBlock,speed);
+
+  timer=setInterval(function(){
+
+    time--;
+    timeDisplay.textContent=time;
+
+    if(speed>450){
+      speed-=20;
+      clearInterval(gameLoop);
+      gameLoop=setInterval(randomBlock,speed);
+    }
+
+    if(time<=0){
+      clearInterval(timer);
+      clearInterval(gameLoop);
+      blocks.forEach(b=>b.classList.remove("active"));
+      startBtn.disabled=false;
+      alert("ゲーム終了！スコア: "+score);
+    }
+
+  },1000);
+
+}
+
+startBtn.onclick=startGame;
+
+</script>
+
+</body>
+</html>
